@@ -133,10 +133,13 @@ Options:
 </span><span class=hll>    <span class=n>vtkTexture</span><span class=p>,</span>
 </span><span class=hll>    <span class=n>vtkWindowToImageFilter</span>
 </span><span class=p>)</span>
-<span class=kn>from</span><span class=w> </span><span class=nn>vtkmodules.vtkRenderingOpenGL2</span><span class=w> </span><span class=kn>import</span> <span class=p>(</span>
-<span class=hll>    <span class=n>vtkToneMappingPass</span>
-</span><span class=p>)</span>
 
+<span class=c1># See: https://discourse.vtk.org/t/render-passes-moved-to-renderingcore-what-downstream-code-needs-to-change-for-vtk-10-0/16638/1</span>
+<span class=k>try</span><span class=p>:</span>
+<span class=hll>    <span class=kn>from</span><span class=w> </span><span class=nn>vtkmodules.vtkRenderingCore</span><span class=w> </span><span class=kn>import</span> <span class=n>vtkToneMappingPass</span>
+</span><span class=k>except</span> <span class=ne>ImportError</span><span class=p>:</span>  <span class=c1># VTK 9.7 and older</span>
+<span class=hll>    <span class=kn>from</span><span class=w> </span><span class=nn>vtkmodules.vtkRenderingOpenGL2</span><span class=w> </span><span class=kn>import</span> <span class=n>vtkToneMappingPass</span>
+</span>
 
 <span class=k>def</span><span class=w> </span><span class=nf>get_program_parameters</span><span class=p>():</span>
     <span class=kn>import</span><span class=w> </span><span class=nn>argparse</span>

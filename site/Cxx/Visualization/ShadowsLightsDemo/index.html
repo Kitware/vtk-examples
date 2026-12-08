@@ -95,18 +95,23 @@ function registerListener(event, func) {
                                       checkbox.addEventListener('change', (event) => {
                                         frame.contentWindow.postMessage("ToggleOutput", "https://vtk.org")
                                       })
-                        </script> <hr> <div class="admonition tip"> <p class=admonition-title>Other languages</p> <p>See (<a href=../../../Python/Visualization/ShadowsLightsDemo>Python</a>), (<a href=../../../PythonicAPI/Visualization/ShadowsLightsDemo>PythonicAPI</a>)</p> </div> <div class="admonition question"> <p class=admonition-title>Question</p> <p>If you have a question about this example, please use the <a href=https://discourse.vtk.org/ >VTK Discourse Forum</a></p> </div> <h3 id=code>Code<a class=headerlink href=#code title="Permanent link">&para;</a></h3> <p><strong>ShadowsLightsDemo.cxx</strong></p> <div class=codehilite><pre><span></span><code><span class=c1>// The scene consists of:</span>
-<span class=c1>// 1) four actors: a rectangle, a box, a cone and a sphere.</span>
-<span class=c1>//    The box, the cone and the sphere are above the rectangle.</span>
-<span class=c1>// 2) Two spotlights, one in the direction of the box, another one in the</span>
-<span class=c1>//    direction of the sphere.</span>
-<span class=c1>//    Both lights are above the box, the cone and  the sphere.</span>
+                        </script> <hr> <div class="admonition tip"> <p class=admonition-title>Other languages</p> <p>See (<a href=../../../Python/Visualization/ShadowsLightsDemo>Python</a>), (<a href=../../../PythonicAPI/Visualization/ShadowsLightsDemo>PythonicAPI</a>)</p> </div> <div class="admonition question"> <p class=admonition-title>Question</p> <p>If you have a question about this example, please use the <a href=https://discourse.vtk.org/ >VTK Discourse Forum</a></p> </div> <h3 id=code>Code<a class=headerlink href=#code title="Permanent link">&para;</a></h3> <p><strong>ShadowsLightsDemo.cxx</strong></p> <div class=codehilite><pre><span></span><code><span class=cm>/*</span>
+<span class=cm>The scene consists of:</span>
+<span class=cm>1) four actors: a rectangle, a box, a cone and a sphere.</span>
+<span class=cm>   The box, the cone and the sphere are above the rectangle.</span>
+<span class=cm>2) Two spotlights, one in the direction of the box, another one in the</span>
+<span class=cm>   direction of the sphere.</span>
+<span class=cm>   Both lights are above the box, the cone and  the sphere.</span>
+<span class=cm>3) A headlight has been added to fill in some of the dark shadows.</span>
+<span class=cm>*/</span>
 
 <span class=hll><span class=cp>#include</span><span class=w> </span><span class=cpf>&lt;vtkActor.h&gt;</span>
 </span><span class=hll><span class=cp>#include</span><span class=w> </span><span class=cpf>&lt;vtkCamera.h&gt;</span>
+</span><span class=hll><span class=cp>#include</span><span class=w> </span><span class=cpf>&lt;vtkCameraOrientationWidget.h&gt;</span>
 </span><span class=hll><span class=cp>#include</span><span class=w> </span><span class=cpf>&lt;vtkCameraPass.h&gt;</span>
 </span><span class=hll><span class=cp>#include</span><span class=w> </span><span class=cpf>&lt;vtkConeSource.h&gt;</span>
 </span><span class=hll><span class=cp>#include</span><span class=w> </span><span class=cpf>&lt;vtkCubeSource.h&gt;</span>
+</span><span class=hll><span class=cp>#include</span><span class=w> </span><span class=cpf>&lt;vtkInteractorStyleSwitch.h&gt;</span>
 </span><span class=hll><span class=cp>#include</span><span class=w> </span><span class=cpf>&lt;vtkLight.h&gt;</span>
 </span><span class=hll><span class=cp>#include</span><span class=w> </span><span class=cpf>&lt;vtkLightActor.h&gt;</span>
 </span><span class=hll><span class=cp>#include</span><span class=w> </span><span class=cpf>&lt;vtkLightCollection.h&gt;</span>
@@ -135,42 +140,48 @@ function registerListener(event, func) {
 
 <span class=kt>int</span><span class=w> </span><span class=nf>main</span><span class=p>(</span><span class=kt>int</span><span class=p>,</span><span class=w> </span><span class=kt>char</span><span class=o>*</span><span class=p>[])</span>
 <span class=p>{</span>
-<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkRenderWindowInteractor</span><span class=o>&gt;</span><span class=w> </span><span class=n>interactor</span><span class=p>;</span>
+<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkNamedColors</span><span class=o>&gt;</span><span class=w> </span><span class=n>colors</span><span class=p>;</span>
 </span>
-<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkRenderWindow</span><span class=o>&gt;</span><span class=w> </span><span class=n>renderWindow</span><span class=p>;</span>
-</span><span class=w>  </span><span class=n>renderWindow</span><span class=o>-&gt;</span><span class=n>SetSize</span><span class=p>(</span><span class=mi>400</span><span class=p>,</span><span class=w> </span><span class=mi>400</span><span class=p>);</span>
-<span class=w>  </span><span class=n>renderWindow</span><span class=o>-&gt;</span><span class=n>SetMultiSamples</span><span class=p>(</span><span class=mi>0</span><span class=p>);</span>
+<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkRenderWindow</span><span class=o>&gt;</span><span class=w> </span><span class=n>renWin</span><span class=p>;</span>
+</span><span class=w>  </span><span class=n>renWin</span><span class=o>-&gt;</span><span class=n>SetSize</span><span class=p>(</span><span class=mi>640</span><span class=p>,</span><span class=w> </span><span class=mi>480</span><span class=p>);</span>
+<span class=w>  </span><span class=n>renWin</span><span class=o>-&gt;</span><span class=n>SetMultiSamples</span><span class=p>(</span><span class=mi>0</span><span class=p>);</span>
+<span class=w>  </span><span class=n>renWin</span><span class=o>-&gt;</span><span class=n>SetAlphaBitPlanes</span><span class=p>(</span><span class=mi>1</span><span class=p>);</span>
+<span class=w>  </span><span class=n>renWin</span><span class=o>-&gt;</span><span class=n>SetWindowName</span><span class=p>(</span><span class=s>"ShadowsLightsDemo"</span><span class=p>);</span>
 
-<span class=w>  </span><span class=n>renderWindow</span><span class=o>-&gt;</span><span class=n>SetAlphaBitPlanes</span><span class=p>(</span><span class=mi>1</span><span class=p>);</span>
-<span class=w>  </span><span class=n>interactor</span><span class=o>-&gt;</span><span class=n>SetRenderWindow</span><span class=p>(</span><span class=n>renderWindow</span><span class=p>);</span>
+<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkOpenGLRenderer</span><span class=o>&gt;</span><span class=w> </span><span class=n>ren</span><span class=p>;</span>
+</span><span class=w>  </span><span class=n>ren</span><span class=o>-&gt;</span><span class=n>SetBackground2</span><span class=p>(</span><span class=n>colors</span><span class=o>-&gt;</span><span class=n>GetColor3d</span><span class=p>(</span><span class=s>"Black"</span><span class=p>).</span><span class=n>GetData</span><span class=p>());</span>
+<span class=w>  </span><span class=n>ren</span><span class=o>-&gt;</span><span class=n>SetBackground</span><span class=p>(</span><span class=n>colors</span><span class=o>-&gt;</span><span class=n>GetColor3d</span><span class=p>(</span><span class=s>"Silver"</span><span class=p>).</span><span class=n>GetData</span><span class=p>());</span>
+<span class=w>  </span><span class=n>ren</span><span class=o>-&gt;</span><span class=n>SetGradientBackground</span><span class=p>(</span><span class=nb>true</span><span class=p>);</span>
+<span class=w>  </span><span class=n>renWin</span><span class=o>-&gt;</span><span class=n>AddRenderer</span><span class=p>(</span><span class=n>ren</span><span class=p>);</span>
 
-<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkOpenGLRenderer</span><span class=o>&gt;</span><span class=w> </span><span class=n>renderer</span><span class=p>;</span>
-</span><span class=w>  </span><span class=n>renderWindow</span><span class=o>-&gt;</span><span class=n>AddRenderer</span><span class=p>(</span><span class=n>renderer</span><span class=p>);</span>
-<span class=w>  </span><span class=n>renderWindow</span><span class=o>-&gt;</span><span class=n>SetSize</span><span class=p>(</span><span class=mi>640</span><span class=p>,</span><span class=w> </span><span class=mi>480</span><span class=p>);</span>
+<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkRenderWindowInteractor</span><span class=o>&gt;</span><span class=w> </span><span class=n>iren</span><span class=p>;</span>
+</span><span class=w>  </span><span class=n>iren</span><span class=o>-&gt;</span><span class=n>SetRenderWindow</span><span class=p>(</span><span class=n>renWin</span><span class=p>);</span>
+<span class=hll><span class=w>  </span><span class=k>auto</span><span class=w> </span><span class=n>is</span><span class=w> </span><span class=o>=</span><span class=w> </span><span class=n>vtkInteractorStyleSwitch</span><span class=o>::</span><span class=n>SafeDownCast</span><span class=p>(</span><span class=n>iren</span><span class=o>-&gt;</span><span class=n>GetInteractorStyle</span><span class=p>());</span>
+</span><span class=w>  </span><span class=k>if</span><span class=w> </span><span class=p>(</span><span class=n>is</span><span class=p>)</span>
+<span class=w>  </span><span class=p>{</span>
+<span class=w>    </span><span class=n>is</span><span class=o>-&gt;</span><span class=n>SetCurrentStyleToTrackballCamera</span><span class=p>();</span>
+<span class=w>  </span><span class=p>}</span>
 
-<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkSequencePass</span><span class=o>&gt;</span><span class=w> </span><span class=n>seq</span><span class=p>;</span>
-</span>
-<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkRenderPassCollection</span><span class=o>&gt;</span><span class=w> </span><span class=n>passes</span><span class=p>;</span>
-</span>
+<span class=w>  </span><span class=c1>// Set up a render pass pipeline.</span>
 <span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkShadowMapPass</span><span class=o>&gt;</span><span class=w> </span><span class=n>shadows</span><span class=p>;</span>
+</span><span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkRenderPassCollection</span><span class=o>&gt;</span><span class=w> </span><span class=n>passes</span><span class=p>;</span>
 </span><span class=w>  </span><span class=n>passes</span><span class=o>-&gt;</span><span class=n>AddItem</span><span class=p>(</span><span class=n>shadows</span><span class=o>-&gt;</span><span class=n>GetShadowMapBakerPass</span><span class=p>());</span>
 <span class=w>  </span><span class=n>passes</span><span class=o>-&gt;</span><span class=n>AddItem</span><span class=p>(</span><span class=n>shadows</span><span class=p>);</span>
 
 <span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkOpaquePass</span><span class=o>&gt;</span><span class=w> </span><span class=n>opaque</span><span class=p>;</span>
 </span><span class=w>  </span><span class=n>passes</span><span class=o>-&gt;</span><span class=n>AddItem</span><span class=p>(</span><span class=n>opaque</span><span class=p>);</span>
 
-<span class=w>  </span><span class=n>seq</span><span class=o>-&gt;</span><span class=n>SetPasses</span><span class=p>(</span><span class=n>passes</span><span class=p>);</span>
+<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkSequencePass</span><span class=o>&gt;</span><span class=w> </span><span class=n>seq</span><span class=p>;</span>
+</span><span class=w>  </span><span class=n>seq</span><span class=o>-&gt;</span><span class=n>SetPasses</span><span class=p>(</span><span class=n>passes</span><span class=p>);</span>
 
 <span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkCameraPass</span><span class=o>&gt;</span><span class=w> </span><span class=n>cameraP</span><span class=p>;</span>
 </span><span class=w>  </span><span class=n>cameraP</span><span class=o>-&gt;</span><span class=n>SetDelegatePass</span><span class=p>(</span><span class=n>seq</span><span class=p>);</span>
 
 <span class=w>  </span><span class=c1>// Tell the renderer to use our render pass pipeline.</span>
-<span class=hll><span class=w>  </span><span class=n>vtkOpenGLRenderer</span><span class=o>*</span><span class=w> </span><span class=n>glrenderer</span><span class=w> </span><span class=o>=</span>
-</span><span class=hll><span class=w>      </span><span class=k>dynamic_cast</span><span class=o>&lt;</span><span class=n>vtkOpenGLRenderer</span><span class=o>*&gt;</span><span class=p>(</span><span class=n>renderer</span><span class=p>.</span><span class=n>GetPointer</span><span class=p>());</span>
-</span><span class=w>  </span><span class=n>glrenderer</span><span class=o>-&gt;</span><span class=n>SetPass</span><span class=p>(</span><span class=n>cameraP</span><span class=p>);</span>
+<span class=hll><span class=w>  </span><span class=n>vtkOpenGLRenderer</span><span class=o>*</span><span class=w> </span><span class=n>glren</span><span class=w> </span><span class=o>=</span><span class=w> </span><span class=k>dynamic_cast</span><span class=o>&lt;</span><span class=n>vtkOpenGLRenderer</span><span class=o>*&gt;</span><span class=p>(</span><span class=n>ren</span><span class=p>.</span><span class=n>GetPointer</span><span class=p>());</span>
+</span><span class=w>  </span><span class=n>glren</span><span class=o>-&gt;</span><span class=n>SetPass</span><span class=p>(</span><span class=n>cameraP</span><span class=p>);</span>
 
-<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkNamedColors</span><span class=o>&gt;</span><span class=w> </span><span class=n>colors</span><span class=p>;</span>
-</span><span class=hll><span class=w>  </span><span class=n>vtkColor3d</span><span class=w> </span><span class=n>boxColor</span><span class=w> </span><span class=o>=</span><span class=w> </span><span class=n>colors</span><span class=o>-&gt;</span><span class=n>GetColor3d</span><span class=p>(</span><span class=s>"Tomato"</span><span class=p>);</span>
+<span class=hll><span class=w>  </span><span class=n>vtkColor3d</span><span class=w> </span><span class=n>boxColor</span><span class=w> </span><span class=o>=</span><span class=w> </span><span class=n>colors</span><span class=o>-&gt;</span><span class=n>GetColor3d</span><span class=p>(</span><span class=s>"Tomato"</span><span class=p>);</span>
 </span><span class=hll><span class=w>  </span><span class=n>vtkColor3d</span><span class=w> </span><span class=n>rectangleColor</span><span class=w> </span><span class=o>=</span><span class=w> </span><span class=n>colors</span><span class=o>-&gt;</span><span class=n>GetColor3d</span><span class=p>(</span><span class=s>"Beige"</span><span class=p>);</span>
 </span><span class=hll><span class=w>  </span><span class=n>vtkColor3d</span><span class=w> </span><span class=n>coneColor</span><span class=w> </span><span class=o>=</span><span class=w> </span><span class=n>colors</span><span class=o>-&gt;</span><span class=n>GetColor3d</span><span class=p>(</span><span class=s>"Peacock"</span><span class=p>);</span>
 </span><span class=hll><span class=w>  </span><span class=n>vtkColor3d</span><span class=w> </span><span class=n>sphereColor</span><span class=w> </span><span class=o>=</span><span class=w> </span><span class=n>colors</span><span class=o>-&gt;</span><span class=n>GetColor3d</span><span class=p>(</span><span class=s>"Banana"</span><span class=p>);</span>
@@ -240,10 +251,10 @@ function registerListener(event, func) {
 <span class=w>  </span><span class=n>sphereActor</span><span class=o>-&gt;</span><span class=n>SetPosition</span><span class=p>(</span><span class=mf>2.0</span><span class=p>,</span><span class=w> </span><span class=mf>2.0</span><span class=p>,</span><span class=w> </span><span class=mf>-1.0</span><span class=p>);</span>
 <span class=w>  </span><span class=n>sphereActor</span><span class=o>-&gt;</span><span class=n>GetProperty</span><span class=p>()</span><span class=o>-&gt;</span><span class=n>SetColor</span><span class=p>(</span><span class=n>sphereColor</span><span class=p>.</span><span class=n>GetData</span><span class=p>());</span>
 
-<span class=w>  </span><span class=n>renderer</span><span class=o>-&gt;</span><span class=n>AddViewProp</span><span class=p>(</span><span class=n>rectangleActor</span><span class=p>);</span>
-<span class=w>  </span><span class=n>renderer</span><span class=o>-&gt;</span><span class=n>AddViewProp</span><span class=p>(</span><span class=n>boxActor</span><span class=p>);</span>
-<span class=w>  </span><span class=n>renderer</span><span class=o>-&gt;</span><span class=n>AddViewProp</span><span class=p>(</span><span class=n>coneActor</span><span class=p>);</span>
-<span class=w>  </span><span class=n>renderer</span><span class=o>-&gt;</span><span class=n>AddViewProp</span><span class=p>(</span><span class=n>sphereActor</span><span class=p>);</span>
+<span class=w>  </span><span class=n>ren</span><span class=o>-&gt;</span><span class=n>AddViewProp</span><span class=p>(</span><span class=n>rectangleActor</span><span class=p>);</span>
+<span class=w>  </span><span class=n>ren</span><span class=o>-&gt;</span><span class=n>AddViewProp</span><span class=p>(</span><span class=n>boxActor</span><span class=p>);</span>
+<span class=w>  </span><span class=n>ren</span><span class=o>-&gt;</span><span class=n>AddViewProp</span><span class=p>(</span><span class=n>coneActor</span><span class=p>);</span>
+<span class=w>  </span><span class=n>ren</span><span class=o>-&gt;</span><span class=n>AddViewProp</span><span class=p>(</span><span class=n>sphereActor</span><span class=p>);</span>
 
 <span class=w>  </span><span class=c1>// Spotlights.</span>
 
@@ -253,7 +264,7 @@ function registerListener(event, func) {
 <span class=w>  </span><span class=n>l1</span><span class=o>-&gt;</span><span class=n>SetFocalPoint</span><span class=p>(</span><span class=n>boxActor</span><span class=o>-&gt;</span><span class=n>GetPosition</span><span class=p>());</span>
 <span class=w>  </span><span class=n>l1</span><span class=o>-&gt;</span><span class=n>SetColor</span><span class=p>(</span><span class=n>colors</span><span class=o>-&gt;</span><span class=n>GetColor3d</span><span class=p>(</span><span class=s>"White"</span><span class=p>).</span><span class=n>GetData</span><span class=p>());</span>
 <span class=w>  </span><span class=n>l1</span><span class=o>-&gt;</span><span class=n>PositionalOn</span><span class=p>();</span>
-<span class=w>  </span><span class=n>renderer</span><span class=o>-&gt;</span><span class=n>AddLight</span><span class=p>(</span><span class=n>l1</span><span class=p>);</span>
+<span class=w>  </span><span class=n>ren</span><span class=o>-&gt;</span><span class=n>AddLight</span><span class=p>(</span><span class=n>l1</span><span class=p>);</span>
 <span class=w>  </span><span class=n>l1</span><span class=o>-&gt;</span><span class=n>SwitchOn</span><span class=p>();</span>
 
 <span class=w>  </span><span class=c1>// Lighting the sphere.</span>
@@ -262,27 +273,36 @@ function registerListener(event, func) {
 <span class=w>  </span><span class=n>l2</span><span class=o>-&gt;</span><span class=n>SetFocalPoint</span><span class=p>(</span><span class=n>sphereActor</span><span class=o>-&gt;</span><span class=n>GetPosition</span><span class=p>());</span>
 <span class=w>  </span><span class=n>l2</span><span class=o>-&gt;</span><span class=n>SetColor</span><span class=p>(</span><span class=n>colors</span><span class=o>-&gt;</span><span class=n>GetColor3d</span><span class=p>(</span><span class=s>"Magenta"</span><span class=p>).</span><span class=n>GetData</span><span class=p>());</span>
 <span class=w>  </span><span class=n>l2</span><span class=o>-&gt;</span><span class=n>PositionalOn</span><span class=p>();</span>
-<span class=w>  </span><span class=n>renderer</span><span class=o>-&gt;</span><span class=n>AddLight</span><span class=p>(</span><span class=n>l2</span><span class=p>);</span>
+<span class=w>  </span><span class=n>ren</span><span class=o>-&gt;</span><span class=n>AddLight</span><span class=p>(</span><span class=n>l2</span><span class=p>);</span>
 <span class=w>  </span><span class=n>l2</span><span class=o>-&gt;</span><span class=n>SwitchOn</span><span class=p>();</span>
 
-<span class=w>  </span><span class=n>AddLightActors</span><span class=p>(</span><span class=n>renderer</span><span class=p>);</span>
+<span class=w>  </span><span class=n>AddLightActors</span><span class=p>(</span><span class=n>ren</span><span class=p>);</span>
 
-<span class=w>  </span><span class=n>renderer</span><span class=o>-&gt;</span><span class=n>SetBackground2</span><span class=p>(</span><span class=n>colors</span><span class=o>-&gt;</span><span class=n>GetColor3d</span><span class=p>(</span><span class=s>"Black"</span><span class=p>).</span><span class=n>GetData</span><span class=p>());</span>
-<span class=w>  </span><span class=n>renderer</span><span class=o>-&gt;</span><span class=n>SetBackground</span><span class=p>(</span><span class=n>colors</span><span class=o>-&gt;</span><span class=n>GetColor3d</span><span class=p>(</span><span class=s>"Silver"</span><span class=p>).</span><span class=n>GetData</span><span class=p>());</span>
-<span class=w>  </span><span class=n>renderer</span><span class=o>-&gt;</span><span class=n>SetGradientBackground</span><span class=p>(</span><span class=nb>true</span><span class=p>);</span>
+<span class=w>  </span><span class=c1>// Add in a headlight.</span>
+<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkLight</span><span class=o>&gt;</span><span class=w> </span><span class=n>light</span><span class=p>;</span>
+</span><span class=w>  </span><span class=n>light</span><span class=o>-&gt;</span><span class=n>SetLightTypeToHeadlight</span><span class=p>();</span>
+<span class=w>  </span><span class=n>light</span><span class=o>-&gt;</span><span class=n>SetPosition</span><span class=p>(</span><span class=mf>0.0</span><span class=p>,</span><span class=w> </span><span class=mf>8.0</span><span class=p>,</span><span class=w> </span><span class=mf>0.0</span><span class=p>);</span>
+<span class=w>  </span><span class=n>light</span><span class=o>-&gt;</span><span class=n>SetFocalPoint</span><span class=p>(</span><span class=mf>0.0</span><span class=p>,</span><span class=w> </span><span class=mf>0.0</span><span class=p>,</span><span class=w> </span><span class=mf>0.0</span><span class=p>);</span>
+<span class=w>  </span><span class=n>light</span><span class=o>-&gt;</span><span class=n>SetColor</span><span class=p>(</span><span class=n>colors</span><span class=o>-&gt;</span><span class=n>GetColor3d</span><span class=p>(</span><span class=s>"LightGrey"</span><span class=p>).</span><span class=n>GetData</span><span class=p>());</span>
+<span class=w>  </span><span class=n>ren</span><span class=o>-&gt;</span><span class=n>AddLight</span><span class=p>(</span><span class=n>light</span><span class=p>);</span>
+<span class=w>  </span><span class=n>light</span><span class=o>-&gt;</span><span class=n>SwitchOn</span><span class=p>();</span>
 
-<span class=w>  </span><span class=n>renderWindow</span><span class=o>-&gt;</span><span class=n>Render</span><span class=p>();</span>
-<span class=w>  </span><span class=n>renderWindow</span><span class=o>-&gt;</span><span class=n>SetWindowName</span><span class=p>(</span><span class=s>"ShadowsLightsDemo"</span><span class=p>);</span>
+<span class=w>  </span><span class=n>renWin</span><span class=o>-&gt;</span><span class=n>Render</span><span class=p>();</span>
 
-<span class=w>  </span><span class=n>renderer</span><span class=o>-&gt;</span><span class=n>ResetCamera</span><span class=p>();</span>
+<span class=w>  </span><span class=n>ren</span><span class=o>-&gt;</span><span class=n>ResetCamera</span><span class=p>();</span>
 
-<span class=w>  </span><span class=k>auto</span><span class=w> </span><span class=n>camera</span><span class=w> </span><span class=o>=</span><span class=w> </span><span class=n>renderer</span><span class=o>-&gt;</span><span class=n>GetActiveCamera</span><span class=p>();</span>
+<span class=w>  </span><span class=k>auto</span><span class=w> </span><span class=n>camera</span><span class=w> </span><span class=o>=</span><span class=w> </span><span class=n>ren</span><span class=o>-&gt;</span><span class=n>GetActiveCamera</span><span class=p>();</span>
 <span class=w>  </span><span class=n>camera</span><span class=o>-&gt;</span><span class=n>Azimuth</span><span class=p>(</span><span class=mf>40.0</span><span class=p>);</span>
 <span class=w>  </span><span class=n>camera</span><span class=o>-&gt;</span><span class=n>Elevation</span><span class=p>(</span><span class=mf>10.0</span><span class=p>);</span>
 
-<span class=w>  </span><span class=n>renderWindow</span><span class=o>-&gt;</span><span class=n>Render</span><span class=p>();</span>
+<span class=w>  </span><span class=n>renWin</span><span class=o>-&gt;</span><span class=n>Render</span><span class=p>();</span>
 
-<span class=w>  </span><span class=n>interactor</span><span class=o>-&gt;</span><span class=n>Start</span><span class=p>();</span>
+<span class=hll><span class=w>  </span><span class=n>vtkNew</span><span class=o>&lt;</span><span class=n>vtkCameraOrientationWidget</span><span class=o>&gt;</span><span class=w> </span><span class=n>camOrientManipulator</span><span class=p>;</span>
+</span><span class=w>  </span><span class=n>camOrientManipulator</span><span class=o>-&gt;</span><span class=n>SetParentRenderer</span><span class=p>(</span><span class=n>ren</span><span class=p>);</span>
+<span class=w>  </span><span class=c1>// Enable the widget.</span>
+<span class=w>  </span><span class=n>camOrientManipulator</span><span class=o>-&gt;</span><span class=n>On</span><span class=p>();</span>
+
+<span class=w>  </span><span class=n>iren</span><span class=o>-&gt;</span><span class=n>Start</span><span class=p>();</span>
 
 <span class=w>  </span><span class=k>return</span><span class=w> </span><span class=n>EXIT_SUCCESS</span><span class=p>;</span>
 <span class=p>}</span>
